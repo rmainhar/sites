@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AP Computer Science Principles Score Calculator</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; padding: 16px; background: #f8fafc; color: #0f172a; }
+    .card {
+      max-width: 600px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+    h2 { margin: 0 0 6px; font-size: 1.25rem; }
+    p.sub { margin: 0 0 20px; font-size: 0.9rem; color: #475569; }
+    .slider-group { margin-bottom: 20px; }
+    .slider-header { display: flex; justify-content: space-between; font-weight: 600; font-size: 0.95rem; margin-bottom: 8px; }
+    .val-badge { color: #2563eb; }
+    input[type="range"] { width: 100%; accent-color: #2563eb; cursor: pointer; }
+    .result-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .result-label { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em; color: #1e40af; text-transform: uppercase; }
+    .ap-score { font-size: 3rem; font-weight: 800; color: #1d4ed8; line-height: 1.1; margin: 4px 0; }
+    .ap-qual { font-size: 0.95rem; font-weight: 600; color: #1e3a8a; }
+    .breakdown { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .stat { background: #f1f5f9; border-radius: 8px; padding: 10px; text-align: center; }
+    .stat-label { font-size: 0.75rem; color: #475569; margin-bottom: 4px; }
+    .stat-val { font-size: 1.05rem; font-weight: 700; color: #0f172a; }
+    .note { margin-top: 14px; font-size: 0.78rem; color: #64748b; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>AP&reg; Computer Science Principles Score Calculator</h2>
+    <p class="sub">Adjust the sliders below to estimate your composite and AP score.</p>
+
+    <div class="slider-group">
+      <div class="slider-header">
+        <label for="mcSlider">Section 1: Multiple Choice</label>
+        <span class="val-badge"><span id="mcInputVal">35</span> / 70</span>
+      </div>
+      <input type="range" id="mcSlider" min="0" max="70" value="35" />
+    </div>
+
+    <div class="slider-group">
+      <div class="slider-header">
+        <label for="ptSlider">Section 2: Create Performance Task &amp; Written Responses</label>
+        <span class="val-badge"><span id="ptInputVal">3</span> / 6</span>
+      </div>
+      <input type="range" id="ptSlider" min="0" max="6" value="3" />
+    </div>
+
+    <div class="result-box">
+      <div class="result-label">Predicted AP&reg; Score</div>
+      <div class="ap-score" id="apScore">2</div>
+      <div class="ap-qual" id="apQual">Possibly Qualified (Score range: 1&ndash;5)</div>
+    </div>
+
+    <div class="breakdown">
+      <div class="stat">
+        <div class="stat-label">Multiple Choice</div>
+        <div class="stat-val" id="mcOut">35 / 70</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Create Task</div>
+        <div class="stat-val" id="ptOut">15 / 30</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Composite Score</div>
+        <div class="stat-val" id="compOut">50 / 100</div>
+      </div>
+    </div>
+
+    <div class="note">Scores are estimates based on historical scoring cutoffs (5: 90–100, 4: 81–89, 3: 62–80, 2: 45–61, 1: 0–44).</div>
+  </div>
+
+  <script>
+    const mcSlider = document.getElementById('mcSlider');
+    const ptSlider = document.getElementById('ptSlider');
+
+    function updateCalculator() {
+      const mc = Number(mcSlider.value);
+      const ptRaw = Number(ptSlider.value);
+      const ptScaled = ptRaw * 5;
+      const composite = mc + ptScaled;
+
+      let ap = 1;
+      let qual = 'No Recommendation';
+      if (composite >= 90) { ap = 5; qual = 'Extremely Well Qualified'; }
+      else if (composite >= 81) { ap = 4; qual = 'Well Qualified'; }
+      else if (composite >= 62) { ap = 3; qual = 'Qualified'; }
+      else if (composite >= 45) { ap = 2; qual = 'Possibly Qualified'; }
+
+      document.getElementById('mcInputVal').textContent = mc;
+      document.getElementById('ptInputVal').textContent = ptRaw;
+      document.getElementById('mcOut').textContent = `${mc} / 70`;
+      document.getElementById('ptOut').textContent = `${ptScaled} / 30`;
+      document.getElementById('compOut').textContent = `${composite} / 100`;
+      document.getElementById('apScore').textContent = ap;
+      document.getElementById('apQual').textContent = `${qual} (Score range: 1–5)`;
+    }
+
+    mcSlider.addEventListener('input', updateCalculator);
+    ptSlider.addEventListener('input', updateCalculator);
+    updateCalculator();
+  </script>
+</body>
+</html>
